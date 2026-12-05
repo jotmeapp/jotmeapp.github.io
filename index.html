@@ -397,6 +397,20 @@ body.kb .dlg{align-items:flex-start;padding:8px}body.kb .drawer{max-height:100%;
   .two{grid-template-columns:minmax(0,1fr)}
 }
 .gsi{display:flex;justify-content:center;min-height:44px;margin:2px 0}.gsi iframe{color-scheme:normal}
+.calp{margin:14px 0 0;padding:14px 14px 10px}.calp h3{white-space:nowrap;font-size:15px}
+.cnav{display:flex;align-items:center;gap:2px}.cnav b{font-size:13px;font-weight:600;min-width:84px;text-align:center}
+.cnav button{border:0;background:none;width:32px;height:32px;border-radius:50%;font-size:18px;color:var(--ink)}@media(hover:hover){.cnav button:hover{background:var(--soft)}}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal .wd{font-size:11px;color:var(--mute);padding:2px 0 4px}
+.cal button{border:0;background:none;border-radius:10px;min-height:38px;padding:3px 0 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;color:var(--ink)}
+.cal button.o{color:var(--mute);opacity:.45}@media(hover:hover){.cal button:hover{background:var(--soft)}}
+.cal button.td span{background:var(--ink);color:var(--card);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-weight:600}
+.cal button[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line)}
+.cal .dots{display:flex;gap:2px;height:6px;justify-content:center}
+.cal .dots i{width:6px;height:6px;border-radius:50%;background:var(--ti,var(--mute))}.cal .dots i.lt{background:#e5484d}.cal .dots i.dn{opacity:.35}
+.cal .dots em{font-size:9px;font-style:normal;line-height:6px;color:var(--mute)}
+#calDay .cdh{font-size:12px;color:var(--mute);margin:8px 2px 0}
+#calDay .rq small{display:block;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -527,6 +541,8 @@ body.kb .dlg{align-items:flex-start;padding:8px}body.kb .drawer{max-height:100%;
 <div class="nums"><div><b id="kOpen">0</b><span id="kOpenL">กำลังทำ</span></div><div id="kLateBox"><b id="kLate">0</b><span>เลยกำหนด</span></div><div><b id="kDone">0</b><span id="kDoneL">เสร็จเดือนนี้</span></div></div>
 <div class="pie" id="pie"></div>
 </div>
+<div class="panel calp" id="calBox"><div class="ph"><h3 id="calT">ปฏิทิน</h3><div class="cnav"><button type="button" id="calPrev" aria-label="เดือนก่อน">‹</button><b id="calM"></b><button type="button" id="calNext" aria-label="เดือนถัดไป">›</button></div></div>
+<div class="cal" id="cal" role="grid" aria-label="ปฏิทินกำหนดส่ง"></div><div id="calDay" aria-live="polite"></div></div>
 </section>
 
 <main>
@@ -918,6 +934,7 @@ function render(){
   $('kLate').textContent=nl;$('kLateBox').classList.toggle('warn',nl>0);
   $('kDone').textContent=js.filter(j=>j.st===DONE&&j.done.slice(0,7)===TODAY.slice(0,7)).length;
   $('pie').innerHTML=pieHtml(js);
+  calHtml(js);
   $('nav').innerHTML=TABK.map((k,i)=>`<button type="button" data-t="${k}" aria-pressed="${tab===k}">${esc(L.tabs[i])}<b>${js.filter(j=>inTab(j,k)).length}</b></button>`).join('');
   const ti=Math.max(0,TABK.indexOf(tab));$('listTitle').textContent=ti===0?L.all:L.item+' · '+L.tabs[ti];
   const shown=js.filter(j=>inTab(j,tab)&&hit(j)).sort(order);
@@ -942,6 +959,29 @@ function render(){
   $('charts').innerHTML='<div class="months">'+ms.map(m=>`<div class="mo"><b>${m.n||''}</b><i style="height:${m.n/mm*70}px"></i>${esc(m.lab)}</div>`).join('')+'</div>';
   paintMas();
 }
+/* month calendar of due dates (under the summary card) */
+let calM=null,calSel=null;
+function calHtml(list){
+  if(!calM)calM=TODAY.slice(0,7);
+  const [y,m]=calM.split('-').map(Number),first=new Date(y,m-1,1),lead=(first.getDay()+6)%7,start=new Date(y,m-1,1-lead);
+  $('calM').textContent=first.toLocaleDateString('th-TH',{month:'short',year:'numeric'});
+  const by={};list.forEach(j=>{if(isD(j.due)){(by[j.due.slice(0,10)]=by[j.due.slice(0,10)]||[]).push(j)}});
+  let h=['จ','อ','พ','พฤ','ศ','ส','อา'].map(w=>`<div class="wd">${w}</div>`).join('');
+  const weeks=Math.ceil((lead+new Date(y,m,0).getDate())/7);
+  for(let k=0;k<weeks*7;k++){const d=new Date(start);d.setDate(start.getDate()+k);const key=ymd(d),js=by[key]||[];
+    const dots=js.slice(0,3).map(j=>`<i class="s${Math.max(0,ST.indexOf(j.st))}${j.st===DONE?' dn':late(j)?' lt':''}"></i>`).join('')+(js.length>3?'<em>+</em>':'');
+    const lab=d.getDate()+' '+d.toLocaleDateString('th-TH',{month:'short'})+(js.length?' · '+js.length+' '+L.item:'');
+    h+=`<button type="button" data-cd="${key}" class="${key.slice(0,7)!==calM?'o':''}${key===TODAY?' td':''}" aria-pressed="${key===calSel}" aria-label="${esc(lab)}"><span>${d.getDate()}</span><div class="dots">${dots}</div></button>`}
+  $('cal').innerHTML=h;
+  const sel=calSel&&by[calSel]||[];
+  $('calDay').innerHTML=calSel?(`<div class="cdh">${esc(L.due)} ${esc(thD(calSel))}${calSel===TODAY?' (วันนี้)':''}</div>`+(sel.length?sel.map(j=>`<button type="button" class="rq" data-e="${esc(j.id)}"><span>${j.st===DONE?'✓ ':''}${esc(j.job)} · ${esc(j.proj)}<small>${esc(j.st)}</small></span><svg aria-hidden="true"><use href="#arr"/></svg></button>`).join(''):`<p class="note" style="margin:4px 2px">ไม่มี${esc(L.item)}กำหนดส่งวันนี้</p>`)):'';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-cd]');
+  if(b){calSel=calSel===b.dataset.cd?null:b.dataset.cd;if(calSel&&calSel.slice(0,7)!==calM)calM=calSel.slice(0,7);calHtml(calList());return}
+  if(e.target.closest('#calPrev,#calNext')){const [y,m]=(calM||TODAY.slice(0,7)).split('-').map(Number),d=new Date(y,m-1+(e.target.closest('#calNext')?1:-1),1);calM=ymd(d).slice(0,7);calHtml(calList())}
+});
+function calList(){return projF?jobs.filter(j=>j.proj===projF):jobs}
 /* donut: share of jobs in each stage, in % */
 function pieHtml(list){
   const tot=list.length;if(!tot)return '';
