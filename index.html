@@ -423,6 +423,17 @@ body:has(.dlg.open) .fab{opacity:0;pointer-events:none}
 .fab.saved{background:linear-gradient(135deg,#3fbf7f,#23a066);box-shadow:0 8px 22px -6px rgb(30 150 90 / .55),0 2px 6px rgb(0 0 0 / .18)}
 .fab{will-change:transform}
 @media(prefers-reduced-motion:reduce){.fab.land{animation:none}}
+.ctd{border:1px solid var(--line)!important;width:auto!important;padding:0 10px;border-radius:999px!important;font-size:12px!important;height:28px!important;margin-right:2px}
+.cdr{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}.cdr .rq{border-top:0;flex:1;min-width:0}
+.cdr[draggable=true]{cursor:grab}.cdr.dragging{opacity:.45}.cdr.on{background:color-mix(in srgb,#7c6cf2 14%,transparent);border-radius:12px}
+.mvb{border:0;background:var(--soft);color:var(--ink);width:34px;height:34px;border-radius:50%;flex:none;font-size:15px}
+.cdt{float:right;font-size:11px;opacity:.8}
+.cmv{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 2px;padding:8px 10px 8px 12px;border-radius:12px;background:color-mix(in srgb,#7c6cf2 18%,transparent);font-size:13px}
+.cmv button{border:0;background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:12px}
+.calp.moving .cal button:not(.wd){outline:1px dashed color-mix(in srgb,#7c6cf2 55%,transparent);outline-offset:-2px}
+.cal button.over{background:color-mix(in srgb,#7c6cf2 30%,transparent)!important;transform:scale(1.08)}
+.cal button.drop{animation:caldrop .55s cubic-bezier(.3,1.6,.5,1)}@keyframes caldrop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.cal button.drop{animation:none}}
 </style>
 </head>
 <body>
@@ -553,7 +564,7 @@ body:has(.dlg.open) .fab{opacity:0;pointer-events:none}
 <div class="nums"><div><b id="kOpen">0</b><span id="kOpenL">กำลังทำ</span></div><div id="kLateBox"><b id="kLate">0</b><span>เลยกำหนด</span></div><div><b id="kDone">0</b><span id="kDoneL">เสร็จเดือนนี้</span></div></div>
 <div class="pie" id="pie"></div>
 </div>
-<div class="panel calp" id="calBox"><div class="ph"><h3 id="calT">ปฏิทิน</h3><div class="cnav"><button type="button" id="calPrev" aria-label="เดือนก่อน">‹</button><b id="calM"></b><button type="button" id="calNext" aria-label="เดือนถัดไป">›</button></div></div>
+<div class="panel calp" id="calBox"><div class="ph"><h3 id="calT">ปฏิทิน</h3><div class="cnav"><button type="button" class="ctd hide" id="calToday">วันนี้</button><button type="button" id="calPrev" aria-label="เดือนก่อน">‹</button><b id="calM"></b><button type="button" id="calNext" aria-label="เดือนถัดไป">›</button></div></div>
 <div class="cal" id="cal" role="grid" aria-label="ปฏิทินกำหนดส่ง"></div><div id="calDay" aria-live="polite"></div></div>
 </section>
 
@@ -974,7 +985,7 @@ function render(){
   paintMas();
 }
 /* month calendar of due dates (under the summary card) */
-let calM=null,calSel=null;
+let calM=null,calSel=null,calMove=null;
 function calHtml(list){
   if(!calM)calM=TODAY.slice(0,7);
   const [y,m]=calM.split('-').map(Number),first=new Date(y,m-1,1),lead=(first.getDay()+6)%7,start=new Date(y,m-1,1-lead);
@@ -985,17 +996,44 @@ function calHtml(list){
   for(let k=0;k<weeks*7;k++){const d=new Date(start);d.setDate(start.getDate()+k);const key=ymd(d),js=by[key]||[];
     const dots=js.slice(0,3).map(j=>`<i class="s${Math.max(0,ST.indexOf(j.st))}${j.st===DONE?' dn':late(j)?' lt':''}"></i>`).join('')+(js.length>3?'<em>+</em>':'');
     const lab=d.getDate()+' '+d.toLocaleDateString('th-TH',{month:'short'})+(js.length?' · '+js.length+' '+L.item:'');
-    h+=`<button type="button" data-cd="${key}" class="${key.slice(0,7)!==calM?'o':''}${key===TODAY?' td':''}" aria-pressed="${key===calSel}" aria-label="${esc(lab)}"><span>${d.getDate()}</span><div class="dots">${dots}</div></button>`}
+    h+=`<button type="button" data-cd="${key}" class="${key.slice(0,7)!==calM?'o':''}${key===TODAY?' td':''}${calMove?' tgt':''}" aria-pressed="${key===calSel}" aria-label="${esc(lab)}"><span>${d.getDate()}</span><div class="dots">${dots}</div></button>`}
   $('cal').innerHTML=h;
   const sel=calSel&&by[calSel]||[];
-  $('calDay').innerHTML=calSel?(`<div class="cdh">${esc(L.due)} ${esc(thD(calSel))}${calSel===TODAY?' (วันนี้)':''}</div>`+(sel.length?sel.map(j=>`<button type="button" class="rq" data-e="${esc(j.id)}"><span>${j.st===DONE?'✓ ':''}${esc(j.job)} · ${esc(j.proj)}<small>${esc(j.st)}</small></span><svg aria-hidden="true"><use href="#arr"/></svg></button>`).join(''):`<p class="note" style="margin:4px 2px">ไม่มี${esc(L.item)}กำหนดส่งวันนี้</p>`)):'';
+  $('calToday').classList.toggle('hide',calM===TODAY.slice(0,7)&&(!calSel||calSel===TODAY));
+  $('calBox').classList.toggle('moving',!!calMove);
+  const mj=calMove&&jobs.find(x=>x.id===calMove);
+  const bar=mj?`<div class="cmv" role="status"><span>แตะวันที่จะย้าย <b>${esc(mj.job)}</b> ไป</span><button type="button" id="calMvX">ยกเลิก</button></div>`:'';
+  $('calDay').innerHTML=bar+(calSel?(`<div class="cdh">${esc(L.due)} ${esc(thD(calSel))}${calSel===TODAY?' (วันนี้)':''}${sel.length?'<span class="cdt">'+(DRAG?'ลากไปวางวันอื่นได้':'กด ⇄ เพื่อเลื่อนวัน')+'</span>':''}</div>`+(sel.length?sel.map(j=>`<div class="cdr${calMove===j.id?' on':''}" draggable="true" data-mv="${esc(j.id)}"><button type="button" class="rq" data-e="${esc(j.id)}"><span>${j.st===DONE?'✓ ':''}${esc(j.job)} · ${esc(j.proj)}<small>${esc(j.st)}</small></span><svg aria-hidden="true"><use href="#arr"/></svg></button><button type="button" class="mvb" data-mvb="${esc(j.id)}" aria-label="เลื่อนวันส่ง ${esc(j.job)}" title="เลื่อนวันส่ง">⇄</button></div>`).join(''):`<p class="note" style="margin:4px 2px">ไม่มี${esc(L.item)}กำหนดส่งวันนี้</p>`)):'');
+}
+/* move a job's due date from the calendar (Google Calendar follows on the server) */
+function moveDue(id,key){
+  const j=jobs.find(x=>x.id===id);calMove=null;
+  if(!j||!isD(key)){calHtml(calList());return}
+  calSel=key;if(key.slice(0,7)!==calM)calM=key.slice(0,7);
+  if(j.due&&j.due.slice(0,10)===key){calHtml(calList());return}
+  j.due=key;render();act('updateJob',id,{due:key});
+  stamp('เลื่อน “'+j.job+'” ไป '+thD(key)+' ✓');
+  const c=document.querySelector(`#cal [data-cd="${key}"]`);if(c){c.classList.remove('drop');void c.offsetWidth;c.classList.add('drop')}
 }
 document.addEventListener('click',e=>{
+  const mv=e.target.closest('[data-mvb]');
+  if(mv){calMove=calMove===mv.dataset.mvb?null:mv.dataset.mvb;calHtml(calList());return}
+  if(e.target.closest('#calMvX')){calMove=null;calHtml(calList());return}
+  if(e.target.closest('#calToday')){calM=TODAY.slice(0,7);calSel=TODAY;calMove=null;calHtml(calList());return}
   const b=e.target.closest('[data-cd]');
+  if(b&&calMove){moveDue(calMove,b.dataset.cd);return}
   if(b){calSel=calSel===b.dataset.cd?null:b.dataset.cd;if(calSel&&calSel.slice(0,7)!==calM)calM=calSel.slice(0,7);calHtml(calList());return}
   if(e.target.closest('#calPrev,#calNext')){const [y,m]=(calM||TODAY.slice(0,7)).split('-').map(Number),d=new Date(y,m-1+(e.target.closest('#calNext')?1:-1),1);calM=ymd(d).slice(0,7);calHtml(calList())}
 });
 function calList(){return projF?jobs.filter(j=>j.proj===projF):jobs}
+(()=>{let dragId=null,navT=0;
+  document.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('[data-mv]');if(!r)return;dragId=r.dataset.mv;try{e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.effectAllowed='move'}catch(x){}r.classList.add('dragging');$('calBox').classList.add('moving')});
+  document.addEventListener('dragend',e=>{dragId=null;document.querySelectorAll('#cal .over,.cdr.dragging').forEach(x=>x.classList.remove('over','dragging'));$('calBox').classList.toggle('moving',!!calMove)});
+  $('cal').addEventListener('dragover',e=>{if(!dragId)return;const c=e.target.closest('[data-cd]');if(!c)return;e.preventDefault();document.querySelectorAll('#cal .over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
+  $('cal').addEventListener('drop',e=>{const c=e.target.closest('[data-cd]');if(!dragId||!c)return;e.preventDefault();const id=dragId;dragId=null;moveDue(id,c.dataset.cd)});
+  ['calPrev','calNext'].forEach(k=>$(k).addEventListener('dragenter',()=>{if(!dragId||Date.now()-navT<700)return;navT=Date.now();const [y,m]=calM.split('-').map(Number),d=new Date(y,m-1+(k==='calNext'?1:-1),1);calM=ymd(d).slice(0,7);const keep=calSel;calHtml(calList());calSel=keep}));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&calMove){calMove=null;calHtml(calList())}});
+})();
 /* donut: share of jobs in each stage, in % */
 function pieHtml(list){
   const tot=list.length;if(!tot)return '';
