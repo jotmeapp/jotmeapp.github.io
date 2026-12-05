@@ -209,7 +209,7 @@ background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-g
 .auth input{border:1px solid var(--line);background:var(--soft);border-radius:14px;min-height:46px;padding:0 14px;font-size:16px;color:var(--ink);width:100%}
 
 /* board (kanban) view: on computers the side panels move under the board so the columns get the width */
-@media(min-width:1061px){.grid.boardv{grid-template-columns:clamp(250px,18vw,320px) minmax(0,1fr)}.grid.boardv .left{grid-row:1 / span 2;align-self:start}.grid.boardv main{grid-column:2;grid-row:1;align-self:start}.grid.boardv .right{grid-row:2;grid-column:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}.grid.boardv .right .panel{margin:0}.grid.boardv .right .sync{grid-column:1/-1}}
+@media(min-width:1061px){.grid.boardv{grid-template-columns:clamp(250px,18vw,320px) minmax(0,1fr)}.grid.boardv .left{grid-row:1 / span 2;align-self:start}.grid.boardv main{grid-column:2;grid-row:1;align-self:start}.grid.boardv .right{grid-row:2;grid-column:2;display:block;column-count:3;column-gap:14px}.grid.boardv .right .panel{break-inside:avoid;margin:0 0 14px;display:block}.grid.boardv .right .panel.cb{break-after:column}.grid.boardv .right .sync{column-span:all}}
 /* board (kanban) view */
 .seg{display:inline-flex;background:color-mix(in srgb,var(--card) 70%,transparent);border-radius:999px;padding:3px}
 .seg button{border:0;background:none;border-radius:999px;min-height:34px;padding:0 14px;font-size:13px;color:var(--mute)}
@@ -563,10 +563,10 @@ body:has(.dlg.open) .fab{opacity:0;pointer-events:none}
 </main>
 
 <aside class="right">
-<div class="panel"><div class="ph"><h3><i></i>ต้องตาม</h3><span class="tag lav" id="attN">0</span></div><div id="att"></div></div>
+<div class="panel cb"><div class="ph"><h3><i></i>ต้องตาม</h3><span class="tag lav" id="attN">0</span></div><div id="att"></div></div>
 <div class="panel"><div class="ph"><h3 id="stagesT">ขั้นตอนงาน</h3></div><div id="stages"></div></div>
+<div class="panel cb"><div class="ph"><h3 id="monthsT">สร้างเสร็จ 6 เดือน</h3><button type="button" class="tag lav sumBtn" id="sumOpen">สรุปเดือน →</button></div><div id="charts"></div></div>
 <div class="panel"><div class="ph"><h3 id="projsT">แต่ละโปรเจกต์</h3></div><div id="projs"></div></div>
-<div class="panel"><div class="ph"><h3 id="monthsT">สร้างเสร็จ 6 เดือน</h3><button type="button" class="tag lav sumBtn" id="sumOpen">สรุปเดือน →</button></div><div id="charts"></div></div>
 <div class="sync"><span id="stamp"></span><span><button type="button" class="cheek" id="cheekT">ปิดตัวกวน</button> · <button type="button" id="reload">รีเฟรช</button></span></div>
 </aside>
 </div>
