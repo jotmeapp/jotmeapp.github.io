@@ -44,7 +44,7 @@ button{cursor:pointer}
 .sky svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:46vh}
 
 /* top bar */
-.shell{max-width:none;margin:0;padding:18px max(2.2vw,14px) 60px}
+.shell{max-width:none;margin:0;padding:18px max(2.2vw,14px) 110px}
 .top{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:999px;padding:8px 8px 8px 18px;box-shadow:var(--shadow)}
 .logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px;white-space:nowrap}
 .logo svg{width:22px;height:22px}
@@ -411,6 +411,13 @@ body.kb .dlg{align-items:flex-start;padding:8px}body.kb .drawer{max-height:100%;
 .cal .dots em{font-size:9px;font-style:normal;line-height:6px;color:var(--mute)}
 #calDay .cdh{font-size:12px;color:var(--mute);margin:8px 2px 0}
 #calDay .rq small{display:block;color:var(--mute)}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:8px;height:58px;padding:0 22px 0 16px;border:0;border-radius:20px;background:linear-gradient(135deg,#8b7cf6,#6d5ce8);color:#fff;font-size:16px;font-weight:600;box-shadow:0 8px 22px -6px rgb(76 60 200 / .55),0 2px 6px rgb(0 0 0 / .18);transition:padding .22s,gap .22s,transform .15s,opacity .2s}
+.fab .fp{font-size:30px;font-weight:400;line-height:1;margin-top:-3px}
+.fab .ft{white-space:nowrap;max-width:200px;overflow:hidden;transition:max-width .22s,opacity .18s}
+.fab.mini{padding:0 16px;gap:0}.fab.mini .ft{max-width:0;opacity:0}
+.fab:active{transform:scale(.95)}@media(hover:hover){.fab:hover{filter:brightness(1.08)}}
+body:has(.dlg.open) .fab{opacity:0;pointer-events:none}
+@media(min-width:1061px){.fab{bottom:28px;right:28px}}
 </style>
 </head>
 <body>
@@ -558,6 +565,7 @@ body.kb .dlg{align-items:flex-start;padding:8px}body.kb .drawer{max-height:100%;
 <div class="sync"><span id="stamp"></span><span><button type="button" class="cheek" id="cheekT">ปิดตัวกวน</button> · <button type="button" id="reload">รีเฟรช</button></span></div>
 </aside>
 </div>
+<button type="button" class="fab" id="fab" aria-label="เพิ่มงานใหม่"><span class="fp" aria-hidden="true">+</span><span class="ft" id="fabT">งานที่เรารัก</span></button>
 </div>
 
 <div class="dlg" id="dlg">
@@ -623,6 +631,7 @@ let ST=MODE.stages,DONE=ST[ST.length-1],CK=MODE.checks,L=MODE.L;
 function setMode(m){if(!m||!m.stages)return;MODE=m;ST=m.stages;DONE=ST[ST.length-1];CK=m.checks;L=m.L;applyLabels()}
 function applyLabels(){
   $('addNew').textContent=L.add;
+  $('fabT').textContent=L.fab||(L.item==='งาน'?'งานที่เรารัก':L.item+'ที่เรารัก');$('fab').setAttribute('aria-label',L.addTitle||L.add);
   $('kOpenL').textContent=L.kOpen;$('kDoneL').textContent=L.kDone;
   $('stagesT').textContent=L.stagesTitle;$('projsT').textContent=L.projsTitle;$('monthsT').textContent=L.monthsTitle;
   $('lProj').firstChild.nodeValue=L.proj;$('lJob').firstChild.nodeValue=L.job;$('lCli').firstChild.nodeValue=L.cli;$('lDue').firstChild.nodeValue=L.due;
@@ -1365,6 +1374,8 @@ $('cheekT').addEventListener('click',()=>setCheeky(!cheeky));
 $('cheekT').textContent=cheeky?'ปิดตัวกวน':'เปิดตัวกวน';
 $('peek').addEventListener('click',()=>{if(cheeky)moodLine();else{const m=$('peek');m.dataset.mas=m.dataset.mas==='wave'?'happy':'wave';paintMas()}});
 $('addNew').addEventListener('click',()=>openDlg(null));
+$('fab').addEventListener('click',()=>openDlg(null));
+(()=>{let y=scrollY;addEventListener('scroll',()=>{const n=scrollY;if(Math.abs(n-y)<8)return;$('fab').classList.toggle('mini',n>y&&n>120);y=n},{passive:true})})();
 /* phones: press and hold a card ~0.4s, then drag it to another column */
 (function(){
   let t=null,sx=0,sy=0,card=null,ghost=null,on=false,overCol=null,raf=0,lx=0,ly=0,block=0;
