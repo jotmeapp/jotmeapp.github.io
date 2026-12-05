@@ -396,6 +396,7 @@ body.kb .dlg{align-items:flex-start;padding:8px}body.kb .drawer{max-height:100%;
 
   .two{grid-template-columns:minmax(0,1fr)}
 }
+.gsi{display:flex;justify-content:center;min-height:44px;margin:2px 0}
 </style>
 </head>
 <body>
@@ -422,7 +423,7 @@ body.kb .dlg{align-items:flex-start;padding:8px}body.kb .drawer{max-height:100%;
 <input id="lp" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required aria-label="รหัสผ่าน">
 <button class="black" id="lb">เข้าสู่ระบบ</button>
 <div class="hide" id="gWrap"><div class="orl"><span>หรือ</span></div>
-<a class="gbtn" id="gBtn" target="_top" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>เข้าด้วย Google</a></div>
+<div class="gsi hide" id="gsiBox"></div><a class="gbtn" id="gBtn" target="_top" rel="noopener"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>เข้าด้วย Google</a></div>
 <p class="err" id="le" role="alert"></p>
 <button type="button" class="link" id="toForgot">ลืมรหัสผ่าน?</button>
 <p class="newu">ยังไม่มีบัญชี? <button type="button" class="link" id="toSignup">สมัครใช้งาน</button></p>
@@ -586,6 +587,7 @@ body.kb .dlg{align-items:flex-start;padding:8px}body.kb .drawer{max-height:100%;
 <script>
 window.WOB_API="https://script.google.com/macros/s/AKfycbyjbXgYCezCMbrQg7vXgfxj3DF6SAVXQNmxjUZXXhZlMn2M2S7EQahGgJMltgU0pEOHjw/exec";
 window.WOB_GL="https://script.google.com/macros/s/AKfycbzmBtYtSnUvDPb6EWtQabg_DQDJlgPbRCTk_tFYNseZWwZ_a8CXNrbVau6m_cfjjKcJxQ/exec";
+window.WOB_GCID="1091466125418-esni7pmp999md5hjanb22j76mk4s6fca.apps.googleusercontent.com";
 (function(){var q=new URLSearchParams(location.search),a=function(k){return (q.get(k)||'').replace(/[^A-Za-z0-9]/g,'').slice(0,64)};
 var g=(q.get('g')||'').replace(/[^A-Za-z0-9_\-.=]/g,'').slice(0,900);
 window.BOOT={mode:q.get('approve')?'approve':q.get('reset')?'reset':q.get('signup')?'signup':q.get('c')?'client':g?'glogin':'app',
@@ -759,10 +761,20 @@ $('arCopy').addEventListener('click',async()=>{
 
 /* ---- user sets a new password (link from email / LINE) ---- */
 if(BOOT.gl){$('gBtn').href=BOOT.gl;$('gWrap').classList.remove('hide')}
-async function googleFlow(){
+/* GitHub Pages: Google's own sign-in button (popup) — no detour through the script.google.com page */
+if(window.WOB_GCID){(function(){
+  const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;
+  sc.onload=()=>{try{
+    google.accounts.id.initialize({client_id:WOB_GCID,callback:r=>{if(r&&r.credential)googleFlow(r.credential)},ux_mode:'popup',auto_select:false,itp_support:true});
+    const box=$('gsiBox'),w=Math.max(200,Math.min(400,Math.round(($('lb').offsetWidth||320))));
+    google.accounts.id.renderButton(box,{type:'standard',theme:(document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))?'filled_black':'outline',size:'large',shape:'pill',text:'signin_with',locale:'th',logo_alignment:'center',width:w});
+    box.classList.remove('hide');$('gBtn').classList.add('hide');$('gWrap').classList.remove('hide');
+  }catch(e){}};
+  document.head.appendChild(sc);})()}
+async function googleFlow(cred){
   show('login');$('le').className='err';$('le').textContent='';$('lb').disabled=true;$('lb').textContent='กำลังเข้าด้วย Google…';
-  try{google.script.history.replace(null,{})}catch(e){try{history.replaceState(null,'',location.pathname)}catch(x){}}   // take the one-time code out of the address bar
-  try{const r=await api('googleLogin',BOOT.tok);
+  if(!cred){try{google.script.history.replace(null,{})}catch(e){try{history.replaceState(null,'',location.pathname)}catch(x){}}}   // take the one-time code out of the address bar
+  try{const r=cred?await api('googleIdLogin',cred):await api('googleLogin',BOOT.tok);
     if(r.noUser){$('le').textContent='ยังไม่มีบัญชีที่ใช้อีเมล '+r.email+' — ถ้ามีบัญชีแล้ว ล็อกอินด้วยรหัสผ่านครั้งเดียวแล้วใส่อีเมลนี้ ครั้งหน้ากด “เข้าด้วย Google” ได้เลย หรือกดสมัครใช้งาน';$('se').value=r.email;return}
     newSession();token=r.token;USER=r.user||'';store.set('dj_token',token);show('app');await load()}
   catch(e){$('le').textContent=msg(e)}
