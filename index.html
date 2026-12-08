@@ -434,6 +434,23 @@ body:has(.dlg.open) .fab{opacity:0;pointer-events:none}
 .cal button.over{background:color-mix(in srgb,#7c6cf2 30%,transparent)!important;transform:scale(1.08)}
 .cal button.drop{animation:caldrop .55s cubic-bezier(.3,1.6,.5,1)}@keyframes caldrop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.cal button.drop{animation:none}}
+.thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:8px 0 10px}
+.th{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--soft)}
+.thb{all:unset;cursor:zoom-in;display:block;width:100%;height:100%}.thb:focus-visible{outline:2px solid #7c6cf2;outline-offset:-2px}
+.thb img{width:100%;height:100%;object-fit:cover;display:block;animation:thin .3s ease}@keyframes thin{from{opacity:0}to{opacity:1}}
+.th.ld{background:linear-gradient(100deg,var(--soft) 30%,color-mix(in srgb,var(--soft) 60%,var(--card)) 50%,var(--soft) 70%);background-size:200% 100%;animation:thsk 1.2s linear infinite}@keyframes thsk{to{background-position:-200% 0}}
+.thi{display:grid;place-items:center;width:100%;height:100%;font-size:12px;color:var(--mute)}
+.thx{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;border:0;background:rgb(0 0 0 / .55);color:#fff;font-size:15px;line-height:24px;padding:0;cursor:pointer;opacity:.85}
+@media(hover:hover){.thx{opacity:0}.th:hover .thx,.thx:focus-visible{opacity:1}}
+.pv{position:fixed;inset:0;z-index:200;background:rgb(10 9 8 / .92);display:none;flex-direction:column}.pv.open{display:flex;animation:thin .2s ease}
+.pvt{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;color:#eee;font-size:13px}
+.pvt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pvt a{color:#c9c0ff;white-space:nowrap}
+#pvC{border:0;background:rgb(255 255 255 / .12);color:#fff;width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer}
+.pvw{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px calc(14px + env(safe-area-inset-bottom))}
+#pvI{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;min-width:0}
+.pvn{border:0;background:rgb(255 255 255 / .12);color:#fff;width:44px;height:44px;border-radius:50%;font-size:24px;flex:none;cursor:pointer}
+@media(max-width:600px){.pvn{display:none}}
+body.lbopen{overflow:hidden}body.lbopen .fab{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -581,6 +598,7 @@ body:has(.dlg.open) .fab{opacity:0;pointer-events:none}
 <div class="sync"><span id="stamp"></span><span><button type="button" class="cheek" id="cheekT">ปิดตัวกวน</button> · <button type="button" id="reload">รีเฟรช</button></span></div>
 </aside>
 </div>
+<div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="ดูรูป"><div class="pvt"><span id="pvN"></span><a id="pvO" target="_blank" rel="noopener noreferrer">เปิดใน Drive ↗</a><button type="button" id="pvC" aria-label="ปิด">×</button></div><div class="pvw"><button type="button" class="pvn" id="pvP" aria-label="รูปก่อนหน้า">‹</button><img id="pvI" alt=""><button type="button" class="pvn" id="pvX2" aria-label="รูปถัดไป">›</button></div></div>
 <button type="button" class="fab" id="fab" aria-label="เพิ่มงานใหม่"><span class="fp" aria-hidden="true">+</span><span class="ft" id="fabT">งานที่เรารัก</span></button>
 </div>
 
@@ -1091,11 +1109,43 @@ function fillCk(j){
 }
 function stOpts(cur){return (cur&&ST.indexOf(cur)<0?`<option selected>${esc(cur)}</option>`:'')+ST.map(s=>`<option${s===cur?' selected':''}>${esc(s)}</option>`).join('')}
 let DL=[];   // links being edited in the pop-up
+const TH={},THW={};   // file id → small picture (data URL) / waiting
+const fidOf=u=>{const m=String(u||'').match(/\/d\/([A-Za-z0-9_-]{20,})|[?&]id=([A-Za-z0-9_-]{20,})/);return m?(m[1]||m[2]):''};
+const isImgL=l=>linkType(l.n||'').c==='img'||linkType(l.u).c==='img';
+const webImg=u=>/^https?:\/\/[^ ]+\.(png|jpe?g|webp|gif)(\?|#|$)/i.test(u)&&!fidOf(u);
 function fillLinks(){
   $('eLinkN').textContent=DL.length?DL.length:'';
-  $('eLinks').innerHTML=DL.map((l,i)=>{const t0=linkType(l.n||''),t=t0.c==='pdf'||t0.c==='img'?t0:linkType(l.u);
+  const im=[],ot=[];DL.forEach((l,i)=>(isImgL(l)&&(fidOf(l.u)||webImg(l.u))?im:ot).push([l,i]));
+  const tile=([l,i])=>{const f=fidOf(l.u),src=f?TH[f]:l.u;
+    return `<div class="th${src?'':' ld'}" data-thf="${esc(f)}"><button type="button" class="thb" data-lb="${i}" aria-label="ดูรูป ${esc(linkName(l))}">${src?`<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`:'<span class="thi" aria-hidden="true">รูป</span>'}</button><button type="button" class="thx" data-lx="${i}" aria-label="ลบรูป ${esc(linkName(l))}">×</button></div>`};
+  $('eLinks').innerHTML=(im.length?`<div class="thg">${im.map(tile).join('')}</div>`:'')+ot.map(([l,i])=>{const t0=linkType(l.n||''),t=t0.c==='pdf'||t0.c==='img'?t0:linkType(l.u);
     return `<div class="lk"><a href="${esc(l.u)}" target="_blank" rel="noopener noreferrer"><span class="ty ${t.c}">${t.t}</span><b>${esc(linkName(l))}</b></a><button type="button" class="x2" data-lx="${i}" aria-label="ลบลิงก์" style="border:0;background:transparent;color:var(--mute);cursor:pointer;font-size:16px;width:28px;height:28px;border-radius:50%">×</button></div>`}).join('');
+  loadThumbs();
 }
+async function loadThumbs(again){
+  const id=editId;if(!id)return;
+  const need=DL.map(l=>fidOf(l.u)).filter(f=>f&&isImgL(DL.find(l=>fidOf(l.u)===f))&&!TH[f]&&!THW[f]);
+  if(!need.length)return;need.forEach(f=>THW[f]=1);
+  let r={};try{r=await api('thumbs',token,id,need,false)||{}}catch(e){}
+  let miss=0;need.forEach(f=>{delete THW[f];if(r[f])TH[f]=r[f];else miss++});
+  if(editId!==id)return;
+  document.querySelectorAll('#eLinks .th[data-thf]').forEach(t=>{const f=t.dataset.thf;if(f&&TH[f]&&t.classList.contains('ld')){t.classList.remove('ld');t.querySelector('.thb').innerHTML=`<img src="${esc(TH[f])}" alt="">`}});
+  if(miss&&!again)setTimeout(()=>{if(editId===id)loadThumbs(true)},5000);   // just-uploaded pictures need a few seconds in Drive
+}
+/* big picture viewer */
+let LBI=-1;
+function lbShow(i){
+  const ims=DL.map((l,k)=>[l,k]).filter(([l])=>isImgL(l)&&(fidOf(l.u)||webImg(l.u)));if(!ims.length)return;
+  let p=ims.findIndex(([,k])=>k===i);if(p<0)p=0;const [l,k]=ims[p];LBI=k;
+  const f=fidOf(l.u),box=$('pv');box.classList.add('open');document.body.classList.add('lbopen');
+  $('pvN').textContent=linkName(l)+(ims.length>1?`  ·  ${p+1}/${ims.length}`:'');$('pvO').href=l.u;
+  $('pvI').src=f?(TH['L'+f]||TH[f]||''):l.u;$('pvI').alt=linkName(l);
+  $('pvP').hidden=$('pvX2').hidden=ims.length<2;
+  if(f&&!TH['L'+f]){const id=editId;api('thumbs',token,id,[f],true).then(r=>{if(r&&r[f]){TH['L'+f]=r[f];if(LBI===k)$('pvI').src=r[f]}}).catch(()=>{})}
+  lbShow.list=ims;lbShow.p=p;
+}
+function lbStep(d){const ims=lbShow.list||[];if(ims.length<2)return;const p=(lbShow.p+d+ims.length)%ims.length;lbShow(ims[p][1])}
+function lbClose(){$('pv').classList.remove('open');document.body.classList.remove('lbopen');LBI=-1;$('pvI').removeAttribute('src')}
 /* attach files: read in the browser → send to Apps Script → saved in Drive / person / project / job */
 const UPMAX=25*1048576;
 function readB64(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(new Error('อ่านไฟล์ไม่ได้'));r.readAsDataURL(f)})}
@@ -1130,7 +1180,11 @@ function addLink(){
 $('eLadd').addEventListener('click',addLink);
 ['eLu','eLn'].forEach(k=>$(k).addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();addLink()}}));
 $('eLu').addEventListener('input',()=>$('eLu').classList.remove('miss'));
-$('eLinks').addEventListener('click',e=>{const b=e.target.closest('[data-lx]');if(!b)return;DL.splice(+b.dataset.lx,1);fillLinks();if(editId)saveLinks()});
+$('eLinks').addEventListener('click',e=>{const v=e.target.closest('[data-lb]');if(v){lbShow(+v.dataset.lb);return}const b=e.target.closest('[data-lx]');if(!b)return;DL.splice(+b.dataset.lx,1);fillLinks();if(editId)saveLinks()});
+$('pvC').addEventListener('click',lbClose);$('pv').addEventListener('click',e=>{if(e.target===$('pv')||e.target.classList.contains('pvw'))lbClose()});
+$('pvP').addEventListener('click',()=>lbStep(-1));$('pvX2').addEventListener('click',()=>lbStep(1));
+document.addEventListener('keydown',e=>{if(!$('pv').classList.contains('open'))return;if(e.key==='Escape'){e.stopImmediatePropagation();lbClose()}else if(e.key==='ArrowLeft')lbStep(-1);else if(e.key==='ArrowRight')lbStep(1)},true);
+(()=>{let x0=null;$('pv').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});$('pv').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)lbStep(dx<0?1:-1)},{passive:true})})();
 function spark(h){
   const v=h.map(x=>scoreOf(x.s)).filter(x=>x!=null);const el=$('eSpark');
   $('eSpT').textContent=L.score&&v.length?(v.length>1?v[0]+'% → '+v[v.length-1]+'%':v[0]+'%'):'';
