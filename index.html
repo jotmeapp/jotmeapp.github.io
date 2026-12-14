@@ -270,6 +270,8 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 .stp.done i{background:#2f9e6a;border-color:#2f9e6a;color:#fff}.stp.now i{background:#7c6cf2;border-color:#7c6cf2;color:#fff;box-shadow:0 0 0 5px rgb(124 108 242 / .2)}
 .stp b{font-weight:500;font-size:15px;padding-top:3px;display:block}.stp.now b{color:#7c6cf2}.stp small{color:var(--mute);font-size:12px}
 .cvg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cvg div{background:var(--soft);border-radius:14px;padding:10px 12px}.cvg span{display:block;font-size:12px;color:var(--mute)}.cvg b{font-weight:500}
+.holdtip{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,#7c6cf2 12%,var(--card));border-radius:16px;padding:10px 10px 10px 14px;margin:0 0 12px;font-size:13.5px;line-height:1.45}.holdtip span{flex:1}
+.holdtip button{flex:none;border:0;background:var(--card);color:var(--ink);border-radius:999px;font:inherit;font-size:12.5px;padding:7px 12px;min-height:34px;cursor:pointer}
 .tdrag{position:fixed;z-index:30;pointer-events:none;width:200px;transform:rotate(3deg) scale(1.03);box-shadow:0 20px 40px -10px rgb(0 0 0 / .35);opacity:.95}
 .kc.lift{opacity:.35}
 #list.kan .kc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -620,6 +622,7 @@ body.lbopen{overflow:hidden}body.lbopen .fab{opacity:0;pointer-events:none}
 
 <main>
 <div class="ch"><div class="cht"><h2 id="listTitle">งานทั้งหมด</h2><button type="button" class="stchip hide" id="stChip" aria-label="ล้างตัวกรองขั้น"></button></div><div class="chr"><label class="srch"><svg aria-hidden="true"><use href="#srch"/></svg><input id="q" type="search" placeholder="ค้นหา" aria-label="ค้นหา" autocomplete="off" enterkeyhint="search"><button type="button" id="qx" class="hide" aria-label="ล้างคำค้น">×</button></label><div class="seg" role="group" aria-label="มุมมอง"><button type="button" data-v="board">บอร์ด</button><button type="button" data-v="list">รายการ</button></div><button type="button" class="black" id="addNew">+ เพิ่มงานใหม่</button></div></div>
+<p class="holdtip hide" id="holdTip" role="note"><span>✋ กดค้างที่การ์ดสักครู่ แล้วลากไปวางคอลัมน์อื่นได้เลย</span><button type="button" id="holdX" aria-label="ปิดคำแนะนำ">เข้าใจแล้ว</button></p>
 <div id="list"></div>
 </main>
 
@@ -1080,6 +1083,7 @@ function render(){
   $('stChip').classList.toggle('hide',!stF);$('stChip').innerHTML=stF?`ขั้น ${esc(stF)} <b aria-hidden="true">×</b>`:'';
   document.querySelectorAll('.seg [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===VIEW));
   $('list').className=VIEW==='board'?'kan':'';document.querySelector('.grid').classList.toggle('boardv',VIEW==='board');
+  $('holdTip').classList.toggle('hide',DRAG||VIEW!=='board'||!!store.get('dj_hold')||!shown.length);
   if(VIEW==='board'){$('list').innerHTML=board(shown);$('list').style.setProperty('--n',$('list').querySelectorAll(':scope>.col').length||1)}
   else $('list').innerHTML=shown.length?shown.map(card).join(''):`<div class="empty"><div data-mas="sleep" data-gif="empty" style="width:80px;height:80px;margin:0 auto 8px"></div>${Q?'ไม่เจอ “'+esc(Q)+'” ลองคำอื่นดูนะ':all.length?'ไม่มี'+esc(L.item)+'ในหมวดนี้':esc(L.empty)}</div>`;
   // right: to follow
@@ -1626,7 +1630,7 @@ $('fab').addEventListener('click',()=>{
   const end=drop=>{clearTimeout(t);cancelAnimationFrame(raf);
     if(on){const id=card&&card.dataset.o,col=overCol;
       if(ghost)ghost.remove();if(card)card.classList.remove('lift');document.querySelectorAll('.col.over').forEach(n=>n.classList.remove('over'));
-      block=Date.now();if(drop&&col&&id)moveTo(jobs.find(x=>x.id===id),col.dataset.col)}
+      block=Date.now();if(drop&&col&&id){store.set('dj_hold','1');$('holdTip').classList.add('hide');moveTo(jobs.find(x=>x.id===id),col.dataset.col)}}
     on=false;card=ghost=overCol=null};
   const edge=()=>{if(!on)return;const r=list.getBoundingClientRect();
     if(lx<r.left+40)list.scrollLeft-=14;else if(lx>r.right-40)list.scrollLeft+=14;
@@ -1649,6 +1653,7 @@ $('fab').addEventListener('click',()=>{
   list.addEventListener('contextmenu',e=>{if(on||card)e.preventDefault()});
   list.addEventListener('click',e=>{if(Date.now()-block<500){e.stopPropagation();e.preventDefault()}},true);
 })();
+$('holdX').addEventListener('click',()=>{store.set('dj_hold','1');$('holdTip').classList.add('hide')});
 /* search */
 let qT=null;
 $('q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(()=>{Q=norm($('q').value.trim());$('qx').classList.toggle('hide',!Q);render()},120)});
