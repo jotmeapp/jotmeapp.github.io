@@ -111,7 +111,7 @@ background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-g
 .nm{flex:1;border:0;background:none;padding:0;text-align:start;font-size:18px;font-weight:500;color:var(--ink);line-height:1.35;overflow-wrap:anywhere;min-height:28px}
 .tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:58%}
 .st{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:600;min-height:28px;cursor:pointer;background:var(--tb);color:var(--ti)}
-.s0{--tb:var(--t0);--ti:var(--t0i)}.s1{--tb:var(--t1);--ti:var(--t1i)}.s2{--tb:var(--t2);--ti:var(--t2i)}.s3{--tb:var(--t3);--ti:var(--t3i)}.s4{--tb:var(--t4);--ti:var(--t4i)}
+.s0{--tb:var(--t0);--ti:var(--t0i)}.s1{--tb:var(--t1);--ti:var(--t1i)}.s2{--tb:var(--t2);--ti:var(--t2i)}.s3{--tb:var(--t3);--ti:var(--t3i)}.s4{--tb:var(--t4);--ti:var(--t4i)}.s5{--tb:light-dark(#dcf3f3,#173b3d);--ti:light-dark(#127a7d,#7fdada)}.s6{--tb:light-dark(#ffe4ef,#4a1f30);--ti:light-dark(#c2336e,#ff9cc4)}.s7{--tb:light-dark(#ececec,#33312e);--ti:light-dark(#5f5a55,#c9c3bb)}
 .tag.red{background:var(--red);color:#fff}
 .hr{height:1px;background:var(--line);margin:14px 0}
 .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -323,6 +323,20 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 .kdone{position:absolute;right:12px;top:10px;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--t4i);border:1.5px solid var(--t4i);border-radius:6px;padding:0 5px;transform:rotate(-8deg)}
 .cadd2{border:1px dashed var(--line);background:none;border-radius:14px;min-height:40px;font-size:13px;color:var(--mute);width:100%;margin-top:10px}
 .cadd2:hover{background:var(--card);color:var(--ink)}
+.col header .cmore{border:0;background:none;font-size:18px;width:32px;height:32px;border-radius:50%;color:var(--mute);cursor:pointer;margin-inline-start:auto}.col header .cmore:hover,.col header .cmore[aria-expanded=true]{background:var(--soft);color:var(--ink)}
+.col header .cmore+.cadd{margin-inline-start:0}
+.cedit{background:var(--card);border-radius:16px;padding:12px;margin:0 0 10px;display:grid;gap:10px;font-size:13px}
+.cedit label{display:grid;gap:4px;color:var(--mute)}
+.cedit input,.cedit select{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1.5px solid transparent;border-radius:12px;padding:9px 12px;min-height:40px;width:100%;box-sizing:border-box}
+.cedit input:focus,.cedit select:focus{outline:none;border-color:var(--ti,var(--ink))}
+.cerow{display:flex;gap:6px;flex-wrap:wrap}.cerow button{font:inherit;font-size:13px;border:0;border-radius:999px;padding:8px 13px;min-height:36px;background:var(--soft);color:var(--ink);cursor:pointer}
+.cerow button.black{margin-inline-start:auto;background:var(--ink);color:var(--card)}.cerow button:disabled{opacity:.35;cursor:default}
+.cerow .cedel{color:var(--red)}.cerow .cedel[aria-disabled=true]{opacity:.45}
+.cedit .note{margin:0;font-size:12px}.cedit .note.err{color:var(--red)}
+.col.addcol{background:none;border:1.5px dashed var(--line);backdrop-filter:none;align-self:start}
+.col.addcol .addc{margin-top:0;min-height:52px;font-size:14px}.col.addcol>.note{margin:8px 4px 0;font-size:12px;color:var(--mute)}
+.col.addcol .cedit{margin:0}
+
 .cempty{font-size:12px;color:var(--mute);text-align:center;padding:14px 4px}
 .kbpad{display:none}body.typing .kbpad{display:block;height:48vh;flex:none}body.typing .dlg{align-items:flex-start;padding:8px}body.typing .drawer{max-height:100%;border-radius:20px;animation:none}body.typing .dfoot{position:static}
 body.kb .dlg{align-items:flex-start;padding:8px}body.kb .drawer{max-height:100%;border-radius:20px;animation:none}
@@ -683,7 +697,11 @@ let MODE={key:'design',stages:['กำลังทำแบบ','แก้แบ
  stagesTitle:'ขั้นตอนงาน',projsTitle:'แต่ละโปรเจกต์',monthsTitle:'สร้างเสร็จ 6 เดือน',hint:'ใส่กำหนดส่งแล้ว ระบบจะลงใน Google Calendar ให้เอง',
  need:'ใส่ชื่อโปรเจกต์และชื่องานด้วยนะ',hist:'ประวัติการแก้แบบ',histQ:'รอบนี้แก้อะไร',score:false,empty:'ยังไม่มีงานเลย กด “+ เพิ่มงานใหม่” เพื่อเริ่ม',cal:'ส่งงาน: '}};
 let ST=MODE.stages,DONE=ST[ST.length-1],CK=MODE.checks,L=MODE.L;
-function setMode(m){if(!m||!m.stages)return;MODE=m;ST=m.stages;DONE=ST[ST.length-1];CK=m.checks;L=m.L;applyLabels()}
+let OWN=[],SCI={};
+function setMode(m){if(!m||!m.stages)return;MODE=m;ST=m.stages;DONE=ST[ST.length-1];CK=m.checks;L=m.L;OWN=m.own||[];
+  SCI={};let b=0,o=0;ST.forEach(s=>{SCI[s]=s===DONE?4:OWN.includes(s)?5+(o++%3):Math.min(3,b++)});applyLabels()}
+/* colour of a stage: built-in stages keep their colour, added columns get their own, done is always green */
+const sc=s=>s in SCI?SCI[s]:0;
 function applyLabels(){
   $('addNew').textContent=L.add;
   $('fabT').textContent=L.fab||(L.item==='งาน'?'งานที่เรารัก':L.item+'ที่เรารัก');$('fab').setAttribute('aria-label',L.addTitle||L.add);
@@ -954,9 +972,9 @@ function card(j){
   if(MODE.money&&money(j.val)!=='')meta.push('มูลค่า '+baht(j.val)+(owed(j)?' · ค้างรับ '+baht(owed(j)):' · รับครบแล้ว'));
   if(L.score&&lastScore(j))meta.push('คะแนนล่าสุด '+esc(lastScore(j)));
   else if(!L.score&&(j.hist||[]).length&&j.hist[j.hist.length-1].t)meta.push('ล่าสุด: '+esc(j.hist[j.hist.length-1].t));
-  return `<article class="job s${c}${dn?' isdone':''}">${dn?'<span class="stampx" aria-label="เสร็จแล้ว">COMPLETE</span>':''}
+  return `<article class="job s${sc(j.st)}${dn?' isdone':''}">${dn?'<span class="stampx" aria-label="เสร็จแล้ว">COMPLETE</span>':''}
 <div class="jt"><svg aria-hidden="true"><use href="#${MODE.icon==='book'?'book':'doc'}"/></svg><button type="button" class="nm" data-e="${id}">${hl(j.job||'—')}</button>
-<div class="tags">${late(j)?'<span class="tag red">เลยกำหนด</span>':''}<select class="st s${c}" data-r="${id}" aria-label="สถานะ">${opts}</select></div></div>
+<div class="tags">${late(j)?'<span class="tag red">เลยกำหนด</span>':''}<select class="st s${sc(j.st)}" data-r="${id}" aria-label="สถานะ">${opts}</select></div></div>
 <div class="hr"></div>
 <div class="fields"><div><span>${esc(L.proj)}</span><b>${hl(j.proj||'–')}</b></div><div><span>${esc(L.cli)}</span><b>${hl(j.cli||'–')}</b></div><div><span>${esc(dn?L.doneAt:L.due)}</span><b>${dueTxt(j)}${j.cal&&!dn?'<span class="calb" title="อยู่ใน Google Calendar แล้ว" aria-label="อยู่ใน Google Calendar แล้ว"><svg><use href="#calI"/></svg></span>':''}</b></div></div>
 ${j.note?`<p class="note">${hl(j.note)}</p>`:''}
@@ -973,18 +991,68 @@ function kcard(j){
   let due='';
   if(dn)due=isD(j.done)?L.doneAt+' '+esc(thD(j.done)):'';
   else if(isD(j.due)){const d=days(TODAY,j.due);due=d<0?`<span class="late">เลย ${-d} วัน</span>`:esc(thD(j.due))+(d===0?' · วันนี้':d<=7?` · อีก ${d} วัน`:'')}
-  return `<article class="kc s${c}${dn?' isdone':''}" data-o="${esc(j.id)}" tabindex="0" role="button" aria-label="${esc(j.job)}"${DRAG?' draggable="true"':''}>${dn?'<span class="kdone">DONE</span>':''}
+  return `<article class="kc s${sc(j.st)}${dn?' isdone':''}" data-o="${esc(j.id)}" tabindex="0" role="button" aria-label="${esc(j.job)}"${DRAG?' draggable="true"':''}>${dn?'<span class="kdone">DONE</span>':''}
 <div class="kt">${j.proj?`<span class="ptag">${esc(j.proj)}</span>`:''}${j.type?`<span class="ttag">${esc(j.type)}</span>`:''}${late(j)?'<span class="tag red" style="font-size:11px;padding:1px 8px">เลยกำหนด</span>':''}</div>
 <h4 class="kn">${hl(j.job||'—')}</h4>${j.note?`<p class="kd">${hl(j.note)}</p>`:''}
 ${(j.links||[]).length||(j.hist||[]).length||(j.subs||[]).length?`<div class="kx">${(j.subs||[]).length?`<span title="รายการย่อย">☑ ${j.subs.filter(x=>x.d).length}/${j.subs.length}</span>`:''}${(j.links||[]).length?`<span title="ลิงก์ไฟล์"><svg aria-hidden="true"><use href="#lnk"/></svg>${j.links.length}</span>`:''}${L.score&&lastScore(j)?`<span class="scb" title="คะแนนล่าสุด">${esc(lastScore(j))}</span>`:(j.hist||[]).length&&!L.score?`<span title="${esc(L.hist)}">รอบ ${j.hist.length}</span>`:''}</div>`:''}
 <div class="kf"><span>${due||(j.cli?esc(j.cli):'')}</span><span class="ring" style="--v:${v}"><i></i>${v}%</span></div>
 ${!DRAG&&!dn&&i>=0&&i<ST.length-1?`<button type="button" class="knx" data-n="${esc(j.id)}" aria-label="ย้ายไปขั้น ${esc(ST[i+1])}">→ ${esc(ST[i+1])}</button>`:''}</article>`;
 }
+/* ===== columns you add yourself (board view) ===== */
+let CED='',CADD=false;
+const ownCols=()=>ST.filter(s=>OWN.includes(s));
+function colEdit(s,i,n){
+  return `<div class="cedit"><label>ชื่อคอลัมน์<input id="cedName" maxlength="30" value="${esc(s)}" enterkeyhint="done"></label>
+<div class="cerow"><button type="button" data-cmv="-1"${i<=0?' disabled':''} aria-label="ย้ายไปซ้าย">◀</button><button type="button" data-cmv="1"${i>=ST.length-2?' disabled':''} aria-label="ย้ายไปขวา">▶</button>
+<button type="button" class="cedel" data-cdel${n?` aria-disabled="true" title="ย้าย${esc(L.item)}ออกก่อน"`:''}>ลบ</button><button type="button" class="black" data-csave>บันทึก</button></div>
+${n?`<p class="note">ลบได้เมื่อไม่มี${esc(L.item)}ในคอลัมน์นี้ (ตอนนี้มี ${n})</p>`:''}</div>`;
+}
+function addColHtml(){
+  if(ST.length>=12)return '';
+  return `<section class="col addcol">${CADD?`<form class="cedit" id="cAddF"><label>คอลัมน์ใหม่<input id="cAddName" maxlength="30" placeholder="เช่น ทำราคา, รอของ" enterkeyhint="done" autocomplete="off"></label>
+<label>วางไว้ก่อน<select id="cAddAt">${ST.map((s,k)=>`<option value="${esc(s)}"${k===ST.length-1?' selected':''}>${esc(s)}</option>`).join('')}</select></label>
+<div class="cerow"><button type="button" data-cx>ยกเลิก</button><button type="submit" class="black">เพิ่มคอลัมน์</button></div></form>`
+  :`<button type="button" class="cadd2 addc" id="cAddBtn">+ เพิ่มคอลัมน์</button><p class="note">มีงานแบบใหม่? เพิ่มขั้นของตัวเองได้</p>`}</section>`;
+}
+function colName(v){return String(v||'').replace(/\s+/g,' ').trim().slice(0,30)}
+function colErr(t){stamp(t);const n=document.querySelector('.cedit .note.err');if(n)n.textContent=t;else{const f=document.querySelector('.cedit');if(f)f.insertAdjacentHTML('beforeend',`<p class="note err" role="alert">${esc(t)}</p>`)}}
+/* apply locally first (instant), then save; the server answer re-syncs everything */
+function colOp(o,stages,rename){
+  const prev={st:ST.slice(),own:OWN.slice()};
+  const own=stages.filter(s=>prev.own.includes(s)||!prev.st.includes(s));
+  if(rename)jobs.forEach(j=>{if(j.st===rename[0])j.st=rename[1]});
+  if(stF===o.name&&o.op==='del')stF='';if(rename&&stF===rename[0])stF=rename[1];
+  setMode(Object.assign({},MODE,{stages,own}));CED='';CADD=false;render();
+  act('boardCols',o);
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest)return;
+  if(e.target.closest('#cAddBtn')){CADD=true;CED='';render();setTimeout(()=>{const x=$('cAddName');if(x)x.focus()},30);return}
+  if(e.target.closest('[data-cx]')){CADD=false;render();return}
+  const m=e.target.closest('[data-cm]');if(m){CED=CED===m.dataset.cm?'':m.dataset.cm;CADD=false;render();setTimeout(()=>{const x=$('cedName');if(x)x.focus()},30);return}
+  const mv=e.target.closest('[data-cmv]');if(mv&&CED){const i=ST.indexOf(CED),j=i+(+mv.dataset.cmv);if(j<0||j>=ST.length-1)return;const a=ST.slice();a.splice(i,1);a.splice(j,0,CED);const n=CED;colOp({op:'move',name:n,dir:+mv.dataset.cmv},a);CED=n;render();return}
+  if(e.target.closest('[data-cdel]')&&CED){const n=jobs.filter(j=>j.st===CED).length;if(n){colErr(`ย้าย${L.item}ออกจาก “${CED}” ก่อน (เหลือ ${n})`);return}
+    const name=CED,nxt=ST[ST.indexOf(name)+1];colOp({op:'del',name},ST.filter(s=>s!==name));undoToast(`ลบคอลัมน์ “${name}” แล้ว`,()=>addCol(name,nxt));return}
+  if(e.target.closest('[data-csave]')&&CED){const to=colName($('cedName').value),from=CED;if(to===from){CED='';render();return}
+    if(!to){colErr('ตั้งชื่อคอลัมน์ก่อนนะ');return}if(ST.some(s=>s.toLowerCase()===to.toLowerCase()&&s!==from)){colErr(`มีคอลัมน์ชื่อ “${to}” อยู่แล้ว`);return}
+    colOp({op:'rename',from,to},ST.map(s=>s===from?to:s),[from,to]);return}
+},true);
+function addCol(name,before){
+  const n=colName(name);
+  if(!n){colErr('ตั้งชื่อคอลัมน์ก่อนนะ');return false}
+  if(ST.some(s=>s.toLowerCase()===n.toLowerCase())){colErr(`มีคอลัมน์ชื่อ “${n}” อยู่แล้ว`);return false}
+  if(ST.length>=12){colErr('บอร์ดมีได้ไม่เกิน 12 คอลัมน์');return false}
+  const a=ST.slice();let at=a.indexOf(before);if(at<0||at>a.length-1)at=a.length-1;a.splice(at,0,n);
+  colOp({op:'add',name:n,before:ST[at]},a);return true;
+}
+document.addEventListener('submit',e=>{if(e.target.id==='cAddF'){e.preventDefault();addCol($('cAddName').value,$('cAddAt').value)}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cedName'){e.preventDefault();document.querySelector('[data-csave]').click()}if(e.key==='Escape'&&(CED||CADD)&&e.target.closest&&e.target.closest('.cedit')){CED='';CADD=false;render()}},true);
 function board(list){
   const cols=ST.filter((s,i)=>stF?s===stF:tab==='done'?s===DONE:tab==='open'?s!==DONE:true);
-  return cols.map(s=>{const i=ST.indexOf(s),g=list.filter(j=>j.st===s);
-    return `<section class="col s${i}" data-col="${esc(s)}"><header><i class="d"></i><b>${esc(s)}</b><span class="cnt">${g.length}</span><button type="button" class="cadd" data-add="${esc(s)}" aria-label="เพิ่ม${esc(L.item)}ในขั้น ${esc(s)}">+</button></header>
+  return cols.map(s=>{const i=ST.indexOf(s),g=list.filter(j=>j.st===s),own=OWN.includes(s);
+    return `<section class="col s${sc(s)}${own?' own':''}" data-col="${esc(s)}"><header><i class="d"></i><b>${esc(s)}</b><span class="cnt">${g.length}</span>${own?`<button type="button" class="cmore" data-cm="${esc(s)}" aria-label="ตั้งค่าคอลัมน์ ${esc(s)}" aria-expanded="${CED===s}">⋯</button>`:''}<button type="button" class="cadd" data-add="${esc(s)}" aria-label="เพิ่ม${esc(L.item)}ในขั้น ${esc(s)}">+</button></header>${CED===s?colEdit(s,i,g.length):''}
 <div class="cards">${g.length?g.map(kcard).join(''):`<p class="cempty">ไม่มี${esc(L.item)}</p>`}</div><button type="button" class="cadd2" data-add="${esc(s)}">+ เพิ่ม${esc(L.item)}</button></section>`}).join('')
+   +(!stF&&tab!=='done'?addColHtml():'')
    +(list.some(j=>ST.indexOf(j.st)<0)?`<section class="col"><header><b>อื่นๆ</b></header><div class="cards">${list.filter(j=>ST.indexOf(j.st)<0).map(kcard).join('')}</div></section>`:'');
 }
 function render(){
@@ -1025,7 +1093,7 @@ function render(){
     :'<p class="note" style="margin:4px 0">ไม่มี'+esc(L.item)+'ที่ต้องตามตอนนี้</p>';
   const mx=Math.max(1,...ST.map(s=>js.filter(j=>j.st===s).length)),tot=js.length||1;
   $('stages').innerHTML=ST.map((s,i)=>{const g=js.filter(j=>j.st===s),n=g.length,lt=g.filter(late).length;
-    return `<button type="button" class="sbar s${i}${stF===s?' on':stF?' dim':''}" data-sf="${esc(s)}" aria-pressed="${stF===s}" aria-label="${esc(s)} ${n} ${esc(L.item)}${lt?' เลยกำหนด '+lt:''} · แตะเพื่อกรอง"><span>${esc(s)}${lt?`<em>${lt} เลย</em>`:''}</span><div><i style="width:${n/mx*100}%"></i></div><b>${n}<small>${Math.round(n/tot*100)}%</small></b></button>`}).join('')
+    return `<button type="button" class="sbar s${sc(s)}${stF===s?' on':stF?' dim':''}" data-sf="${esc(s)}" aria-pressed="${stF===s}" aria-label="${esc(s)} ${n} ${esc(L.item)}${lt?' เลยกำหนด '+lt:''} · แตะเพื่อกรอง"><span>${esc(s)}${lt?`<em>${lt} เลย</em>`:''}</span><div><i style="width:${n/mx*100}%"></i></div><b>${n}<small>${Math.round(n/tot*100)}%</small></b></button>`}).join('')
     +(stF?'<p class="note sfn">กำลังกรองรายการตามขั้นนี้ · แตะซ้ำเพื่อดูทั้งหมด</p>':'');
   $('projs').innerHTML=projs.length?projs.map(p=>{const g=all.filter(j=>j.proj===p),v=avg(g),d=g.filter(j=>j.st===DONE).length;
     return `<div class="pr"><span>${esc(p)}</span><small>${v}% · ${esc(L.tabs[3])} ${d}/${g.length}</small><div class="bar"><i style="width:${v}%"></i></div></div>`}).join(''):'<p class="note" style="margin:4px 0">ยังไม่มี'+esc(L.proj.split(' ')[0])+'</p>';
@@ -1045,7 +1113,7 @@ function calHtml(list){
   let h=['จ','อ','พ','พฤ','ศ','ส','อา'].map(w=>`<div class="wd">${w}</div>`).join('');
   const weeks=Math.ceil((lead+new Date(y,m,0).getDate())/7);
   for(let k=0;k<weeks*7;k++){const d=new Date(start);d.setDate(start.getDate()+k);const key=ymd(d),js=by[key]||[];
-    const dots=js.slice(0,3).map(j=>`<i class="s${Math.max(0,ST.indexOf(j.st))}${j.st===DONE?' dn':late(j)?' lt':''}"></i>`).join('')+(js.length>3?'<em>+</em>':'');
+    const dots=js.slice(0,3).map(j=>`<i class="s${sc(j.st)}${j.st===DONE?' dn':late(j)?' lt':''}"></i>`).join('')+(js.length>3?'<em>+</em>':'');
     const lab=d.getDate()+' '+d.toLocaleDateString('th-TH',{month:'short'})+(js.length?' · '+js.length+' '+L.item:'');
     h+=`<button type="button" data-cd="${key}" class="${key.slice(0,7)!==calM?'o':''}${key===TODAY?' td':''}${calMove?' tgt':''}" aria-pressed="${key===calSel}" aria-label="${esc(lab)}"><span>${d.getDate()}</span><div class="dots">${dots}</div></button>`}
   $('cal').innerHTML=h;
@@ -1115,10 +1183,10 @@ function pieHtml(list){
   // make the shown % add up to 100
   let diff=100-parts.reduce((a,x)=>a+x.p,0);if(diff){const big=parts.filter(x=>x.n).sort((a,b)=>b.n-a.n)[0];if(big)big.p+=diff}
   const segs=parts.filter(x=>x.n).map(x=>{const len=x.n/tot*C,gap=parts.filter(y=>y.n).length>1?1.5:0;
-    const el=`<circle class="sg s${x.i}" r="${r}" cx="50" cy="50" stroke-dasharray="${Math.max(0,len-gap)} ${C}" stroke-dashoffset="${-off}"><title>${esc(x.s)} ${x.p}%</title></circle>`;off+=len;return el}).join('');
+    const el=`<circle class="sg s${sc(x.s)}" r="${r}" cx="50" cy="50" stroke-dasharray="${Math.max(0,len-gap)} ${C}" stroke-dashoffset="${-off}"><title>${esc(x.s)} ${x.p}%</title></circle>`;off+=len;return el}).join('');
   const dn=parts[parts.length-1].p;
   return `<div class="ctr"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" r="${r}" cx="50" cy="50"/>${segs}</svg><b>${dn}%<small>${esc(L.tabs[3])}</small></b></div>
-<ul aria-label="สัดส่วนตามขั้น">${parts.map(x=>`<li class="s${x.i}${x.n?'':' z'}"><i></i><span>${esc(x.s)}</span><b>${x.p}%</b></li>`).join('')}</ul>`;
+<ul aria-label="สัดส่วนตามขั้น">${parts.map(x=>`<li class="s${sc(x.s)}${x.n?'':' z'}"><i></i><span>${esc(x.s)}</span><b>${x.p}%</b></li>`).join('')}</ul>`;
 }
 /* monthly summary */
 let sumYM='';
@@ -1337,7 +1405,7 @@ async function cliSet(on){
 $('eCliMake').addEventListener('click',()=>cliSet(true));
 $('eCliStop').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='แตะอีกครั้ง ลิงก์เดิมจะใช้ไม่ได้';setTimeout(()=>{b.dataset.sure='';b.textContent='ปิดลิงก์นี้'},4000);return}b.dataset.sure='';b.textContent='ปิดลิงก์นี้';cliSet(false)});
 $('eCliCopy').addEventListener('click',async()=>{const u=$('eCliUrl').value;try{await navigator.clipboard.writeText(u)}catch(e){$('eCliUrl').select();try{document.execCommand('copy')}catch(x){}}$('eCliCopy').textContent='คัดลอกแล้ว ✓';setTimeout(()=>$('eCliCopy').textContent='คัดลอก',1600)});
-function paintSt(){const i=Math.max(0,ST.indexOf($('eSt').value));$('eSt').className='st s'+i}
+function paintSt(){$('eSt').className='st s'+sc($('eSt').value)}
 $('ef').addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.isComposing||e.target.tagName!=='INPUT'||e.target.type==='checkbox'||matchMedia('(min-width:900px)').matches)return;
   const f=[...$('ef').querySelectorAll('input:not([type=checkbox]):not([type=hidden]),textarea')].filter(x=>x.offsetParent);
